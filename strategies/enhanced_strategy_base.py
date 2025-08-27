@@ -16,8 +16,7 @@ logger = logging.getLogger(__name__)
 
 class EnhancedStrategyBase(StrategyBase):
     """
-    Enhanced strategy base that integrates with Polygon.io data provider
-    and supports paper trading.
+    Enhanced strategy base that supports paper trading.
     """
     
     def __init__(self, name: str, broker: EnhancedBroker, params: dict = None):
@@ -38,25 +37,14 @@ class EnhancedStrategyBase(StrategyBase):
         self.current_equity = self.initial_equity
         
     def _setup_data_provider(self):
-        """Setup the enhanced data provider with Polygon.io."""
+        """Setup the enhanced data provider with TimescaleDB."""
         try:
-            # Get configuration from params or use defaults
-            polygon_api_key = getattr(self.params, 'polygon_api_key', None) if self.params else None
+            from data.timescaledb_data import TimescaleDBDataProvider
             
-            # If not in params, try to get from config
-            if not polygon_api_key:
-                try:
-                    import config
-                    polygon_api_key = getattr(config, 'POLYGON_API_KEY', None)
-                except ImportError:
-                    polygon_api_key = None
+            # Initialize TimescaleDB data provider
+            self.data_provider = TimescaleDBDataProvider()
             
-            # Initialize enhanced data provider
-            self.data_provider = EnhancedDataProvider(
-                polygon_api_key=polygon_api_key
-            )
-            
-            logger.info(f"Enhanced data provider initialized for {self.name}")
+            logger.info(f"TimescaleDB data provider initialized for {self.name}")
             
         except Exception as e:
             logger.error(f"Failed to setup data provider for {self.name}: {e}")

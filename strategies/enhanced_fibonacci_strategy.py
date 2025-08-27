@@ -8,8 +8,8 @@ from typing import Dict, Any
 @StrategyRegistry.register("EnhancedFibonacciStrategy")
 class EnhancedFibonacciStrategy(EnhancedStrategyBase):
     """
-    Enhanced Fibonacci Retracement Strategy with IBKR and Polygon.io integration.
-    Uses Fibonacci retracement levels for entry and exit signals with fallback data providers.
+    Enhanced Fibonacci Retracement Strategy with IBKR integration.
+    Uses Fibonacci retracement levels for entry and exit signals.
     """
     
     def __init__(self, name: str, broker, params: dict = None):

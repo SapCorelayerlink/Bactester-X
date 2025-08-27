@@ -272,7 +272,7 @@ class CancelOrderRequest(BaseModel):
     order_id: int
 
 # --- Data Endpoints ---
-@data_router.get("/{symbol}/{timeframe}", summary="Fetch historical data from Polygon.io")
+@data_router.get("/{symbol}/{timeframe}", summary="Fetch historical data from TimescaleDB")
 async def get_smart_data(
     symbol: str,
     timeframe: str, # e.g., "1min", "5min", "1h", "1d"
@@ -281,37 +281,37 @@ async def get_smart_data(
     data_manager: DataManager = Depends(get_data_manager)
 ):
     """
-    This endpoint fetches historical data directly from Polygon.io.
+    This endpoint fetches historical data from TimescaleDB.
     """
     try:
-        from data.polygon_data import PolygonDataProvider
+        from data.timescaledb_data import TimescaleDBDataProvider
         from datetime import datetime
         
-        # Create Polygon data provider
-        data_provider = PolygonDataProvider()
+        # Create TimescaleDB data provider
+        data_provider = TimescaleDBDataProvider()
         
         # Convert dates to datetime objects
         start_dt = datetime.strptime(start_date, '%Y-%m-%d')
         end_dt = datetime.strptime(end_date, '%Y-%m-%d')
         
-        # Convert timeframe to Polygon format
+        # Convert timeframe to TimescaleDB format
         timeframe_map = {
-            "1min": "1",
-            "5min": "5", 
-            "15min": "15",
-            "30min": "30",
-            "1h": "60",
-            "2h": "120",
-            "3h": "180",
-            "4h": "240",
-            "1d": "1D",
-            "1w": "1W",
-            "1m": "1M"
+            "1min": "1min",
+            "5min": "5min", 
+            "15min": "15min",
+            "30min": "30min",
+            "1h": "1h",
+            "2h": "2h",
+            "3h": "3h",
+            "4h": "4h",
+            "1d": "1d",
+            "1w": "1w",
+            "1m": "1m"
         }
         
-        interval = timeframe_map.get(timeframe.lower(), "1D")
+        interval = timeframe_map.get(timeframe.lower(), "1d")
         
-        # Fetch data from Polygon
+        # Fetch data from TimescaleDB
         df = await data_provider.get_historical_bars(
             symbol=symbol,
             from_date=start_dt,
@@ -320,22 +320,9 @@ async def get_smart_data(
         )
         
         if df is not None and not df.empty:
-            # Ensure proper column names
-            if 'date' in df.columns:
-                df.set_index('date', inplace=True)
-            elif 'timestamp' in df.columns:
-                df.set_index('timestamp', inplace=True)
-            
-            # Standardize column names to match expected format
-            column_mapping = {
-                'open': 'open', 'high': 'high', 'low': 'low', 
-                'close': 'close', 'volume': 'volume'
-            }
-            df.rename(columns=column_mapping, inplace=True)
-            
             # Return data in Flutter spec format
             json_data = df.reset_index()
-            json_data.columns = [col.lower() if col != 'timestamp' else 'timestamp' for col in json_data.columns]
+            json_data.columns = [col.lower() if col != 'time' else 'time' for col in json_data.columns]
             
             return {
                 "symbol": symbol,

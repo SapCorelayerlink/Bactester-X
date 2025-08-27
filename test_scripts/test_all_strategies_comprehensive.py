@@ -43,7 +43,7 @@ class StrategyTester:
             # Import necessary modules
             from core.registry import StrategyRegistry, BrokerRegistry
             from brokers.paper_broker import PaperBroker
-            from data.polygon_data import PolygonDataProvider
+            # Polygon data provider removed
             
             # Test 1: Strategy Registration
             test_result['total_tests'] += 1

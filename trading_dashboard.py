@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from core.registry import StrategyRegistry
 from brokers.paper_broker import PaperBroker
-from data.polygon_data import PolygonDataProvider
+from data.timescaledb_data import TimescaleDBDataProvider
 import config
 
 # Configure logging
@@ -33,9 +33,9 @@ class TradingDashboard:
     """
     
     def __init__(self, symbols: List[str] = None, starting_cash: float = 100000):
-        self.symbols = symbols or ['AAPL', 'MSFT', 'GOOGL', 'TSLA']
+        self.symbols = symbols or ['SPY']  # Default to SPY since that's what we have in TimescaleDB
         self.starting_cash = starting_cash
-        self.data_provider = PolygonDataProvider()
+        self.data_provider = TimescaleDBDataProvider()
         
         # Strategy tracking
         self.strategies = {}
@@ -120,7 +120,7 @@ class TradingDashboard:
                 symbols=self.symbols,
                 on_price_callback=self._handle_price_update
             )
-            logger.info("Data provider initialized")
+            logger.info("TimescaleDB data provider initialized")
         except Exception as e:
             logger.error(f"Failed to initialize data provider: {e}")
     

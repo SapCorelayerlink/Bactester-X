@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Paper Trading System for Bactester
-Integrates Polygon.io data with strategy execution and portfolio management.
+Integrates data with strategy execution and portfolio management.
 """
 
 import asyncio
@@ -16,7 +16,7 @@ import os
 # Add the project root to the path
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from data.polygon_data import polygon_data
+from data.timescaledb_data import TimescaleDBDataProvider
 from brokers.paper_broker import PaperBroker
 from core.registry import BrokerRegistry, StrategyRegistry
 import config
@@ -52,7 +52,7 @@ class PaperTrader:
         # Initialize components
         self.broker = None
         self.strategy = None
-        self.data_provider = polygon_data
+        self.data_provider = TimescaleDBDataProvider()
         
         # State management
         self.is_running = False
@@ -138,10 +138,10 @@ class PaperTrader:
     
     async def _handle_price_update(self, tick_data: Dict[str, Any]):
         """
-        Handle incoming price updates from Polygon WebSocket.
+        Handle incoming price updates.
         
         Args:
-            tick_data: Price tick data from Polygon
+            tick_data: Price tick data
         """
         if not self.is_running:
             return

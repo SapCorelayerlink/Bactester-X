@@ -22,7 +22,7 @@ async def test_strategy(strategy_name: str, strategy_class):
         # Import necessary modules
         from core.registry import StrategyRegistry, BrokerRegistry
         from brokers.paper_broker import PaperBroker
-        from data.polygon_data import PolygonDataProvider
+        # Polygon data provider removed
         
         # Test 1: Strategy Registration
         print(f"✓ Step 1: Checking strategy registration...")

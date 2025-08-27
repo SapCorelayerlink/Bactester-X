@@ -135,7 +135,7 @@ class PaperExecutor:
         Process a price update and check for order fills.
         
         Args:
-            tick_data: Price tick data from Polygon
+            tick_data: Price tick data
         """
         symbol = tick_data['symbol']
         price = tick_data['price']

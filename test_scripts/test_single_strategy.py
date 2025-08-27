@@ -48,7 +48,7 @@ async def test_single_strategy(strategy_name: str, verbose: bool = False, live_t
         # Import necessary modules
         from core.registry import StrategyRegistry, BrokerRegistry
         from brokers.paper_broker import PaperBroker
-        from data.polygon_data import PolygonDataProvider
+        # Polygon data provider removed
         
         # Check if strategy is registered
         print(f"✓ Step 1: Checking strategy registration...")

@@ -215,7 +215,7 @@ class PaperBroker(BrokerBase):
     async def get_historical_data(self, symbol: str, timeframe: str, start_date: str, end_date: str) -> pd.DataFrame:
         """
         Get historical OHLCV market data for a specific symbol and timeframe.
-        This method uses the Polygon data provider to fetch real historical data.
+        This method fetches historical data.
         """
         import asyncio
         max_retries = 3
@@ -223,42 +223,34 @@ class PaperBroker(BrokerBase):
         
         for attempt in range(max_retries):
             try:
-                from data.polygon_data import PolygonDataProvider
+                from data.timescaledb_data import TimescaleDBDataProvider
                 from datetime import datetime
                 
                 # Create data provider instance
-                data_provider = PolygonDataProvider()
+                data_provider = TimescaleDBDataProvider()
                 
                 # Convert dates to datetime objects
                 start_dt = datetime.strptime(start_date, '%Y-%m-%d')
                 end_dt = datetime.strptime(end_date, '%Y-%m-%d')
                 
-                # Convert timeframe to Polygon format
-                # Polygon uses minutes for intraday data
+                # Convert timeframe to TimescaleDB format
                 timeframe_map = {
-                    "1min": "1",
-                    "5min": "5", 
-                    "15min": "15",
-                    "30min": "30",
-                    "1h": "60",
-                    "2h": "120",
-                    "3h": "180",
-                    "4h": "240",
-                    "1d": "1D",
-                    "1w": "1W",
-                    "1m": "1M"
+                    "1min": "1min",
+                    "5min": "5min", 
+                    "15min": "15min",
+                    "30min": "30min",
+                    "1h": "1h",
+                    "2h": "2h",
+                    "3h": "3h",
+                    "4h": "4h",
+                    "1d": "1d",
+                    "1w": "1w",
+                    "1m": "1m"
                 }
                 
-                interval = timeframe_map.get(timeframe.lower(), "1D")
+                interval = timeframe_map.get(timeframe.lower(), "1d")
                 
-                # For rate limiting issues, try with a smaller date range if needed
-                if attempt > 0:
-                    # Reduce the date range for retry attempts
-                    days_reduction = attempt * 7  # Reduce by 7 days each retry
-                    start_dt = start_dt + timedelta(days=days_reduction)
-                    logger.warning(f"Retry {attempt + 1}: Reduced date range to {start_dt.strftime('%Y-%m-%d')} to {end_dt.strftime('%Y-%m-%d')}")
-                
-                # Fetch historical data from Polygon
+                # Fetch historical data from TimescaleDB
                 df = await data_provider.get_historical_bars(
                     symbol=symbol,
                     from_date=start_dt,
@@ -267,19 +259,6 @@ class PaperBroker(BrokerBase):
                 )
                 
                 if df is not None and not df.empty:
-                    # Ensure proper column names
-                    if 'date' in df.columns:
-                        df.set_index('date', inplace=True)
-                    elif 'timestamp' in df.columns:
-                        df.set_index('timestamp', inplace=True)
-                    
-                    # Standardize column names to match expected format
-                    column_mapping = {
-                        'open': 'Open', 'high': 'High', 'low': 'Low', 
-                        'close': 'Close', 'volume': 'Volume'
-                    }
-                    df.rename(columns=column_mapping, inplace=True)
-                    
                     logger.info(f"Successfully fetched {len(df)} bars for {symbol} ({timeframe})")
                     return df
                 else:

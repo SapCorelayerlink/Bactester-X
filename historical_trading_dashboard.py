@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Historical Trading Dashboard
-Backtesting all strategies with Polygon.io historical data and showing trades, PnL, and signals.
+Backtesting all strategies with historical data and showing trades, PnL, and signals.
 """
 
 import asyncio
@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from core.registry import StrategyRegistry
 from brokers.paper_broker import PaperBroker
-from data.polygon_data import PolygonDataProvider
+from data.timescaledb_data import TimescaleDBDataProvider
 from data.backtest_database import BacktestDatabase
 from sqlalchemy import text
 import config
@@ -32,13 +32,13 @@ logger = logging.getLogger(__name__)
 
 class HistoricalTradingDashboard:
     """
-    Historical backtesting dashboard for monitoring all strategies with Polygon.io data.
+    Historical backtesting dashboard for monitoring all strategies.
     """
     
     def __init__(self, symbols: List[str] = None, starting_cash: float = 100000):
-        self.symbols = symbols or ['AAPL', 'MSFT', 'GOOGL', 'TSLA']
+        self.symbols = symbols or ['SPY']  # Default to SPY since that's what we have in TimescaleDB
         self.starting_cash = starting_cash
-        self.data_provider = PolygonDataProvider()
+        self.data_provider = TimescaleDBDataProvider()
         self.database = BacktestDatabase()  # Initialize database connection
         
         # Strategy tracking
@@ -67,7 +67,7 @@ class HistoricalTradingDashboard:
         # Backtest parameters
         self.start_date = "2024-01-01"
         self.end_date = "2024-12-31"
-        self.timeframe = "1D"  # Polygon.io format
+        self.timeframe = "1D"  # Daily format
         
         # Database tracking
         self.backtest_run_ids = {}  # strategy_name -> run_id
@@ -123,9 +123,9 @@ class HistoricalTradingDashboard:
             except Exception as e:
                 logger.warning(f"Failed to import {module_name}: {e}")
     
-    async def _load_historical_data(self):
-        """Load historical data for all symbols from Polygon.io."""
-        logger.info("Loading historical data from Polygon.io...")
+        async def _load_historical_data(self):
+        """Load historical data for all symbols from TimescaleDB."""
+        logger.info("Loading historical data from TimescaleDB...")
         
         for symbol in self.symbols:
             try:
@@ -135,7 +135,7 @@ class HistoricalTradingDashboard:
                 start_dt = datetime.strptime(self.start_date, "%Y-%m-%d")
                 end_dt = datetime.strptime(self.end_date, "%Y-%m-%d")
                 
-                # Get historical data from Polygon
+                # Get historical data from TimescaleDB
                 data = await self.data_provider.get_historical_bars(
                     symbol=symbol,
                     from_date=start_dt,
@@ -148,7 +148,7 @@ class HistoricalTradingDashboard:
                     logger.info(f"Loaded {len(data)} bars for {symbol}")
                 else:
                     logger.warning(f"No data received for {symbol}")
-                    
+                
             except Exception as e:
                 logger.error(f"Failed to load data for {symbol}: {e}")
     
@@ -913,7 +913,7 @@ class HistoricalTradingDashboard:
 async def main():
     """Main function to run the historical trading dashboard."""
     print("🚀 Starting Historical Trading Dashboard...")
-    print("This will backtest all strategies with Polygon.io historical data")
+            print("This will backtest all strategies with historical data")
     print()
     
     # Create dashboard
